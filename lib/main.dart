@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const Color bg = Color(0xFF070B14);
 const Color panel = Color(0xFF101A2B);
@@ -514,6 +515,27 @@ class _BrowserPageState extends State<BrowserPage> {
           onPageFinished: (url) {
             if (mounted) setState(() { loading = false; currentUrl = url; });
             widget.onPageEvent('تم تحميل الصفحة');
+          },
+          onNavigationRequest: (request) async {
+            final target = Uri.tryParse(request.url);
+            if (target == null) return NavigationDecision.prevent;
+            // Keep normal web pages inside the app. Hand off app/deep links
+            // (intent://, instagram://, market://, etc.) to Android safely.
+            if (target.scheme == 'http' || target.scheme == 'https') {
+              return NavigationDecision.navigate;
+            }
+            try {
+              final launched = await launchUrl(
+                target,
+                mode: LaunchMode.externalApplication,
+              );
+              widget.onPageEvent(launched
+                  ? 'تم فتح الرابط الخارجي خارج المتصفح'
+                  : 'تعذر فتح الرابط الخارجي: ${target.scheme}');
+            } catch (e) {
+              widget.onPageEvent('تعذر فتح الرابط الخارجي: $e');
+            }
+            return NavigationDecision.prevent;
           },
           onWebResourceError: (error) {
             if (mounted) setState(() => loading = false);

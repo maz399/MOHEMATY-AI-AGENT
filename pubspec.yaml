@@ -1,7 +1,7 @@
 name: mohematy_ai_agent
 description: Arabic Android dashboard and browser starter for task browsing.
 publish_to: "none"
-version: 0.1.0+1
+version: 2.0.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -12,6 +12,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   webview_flutter: ^4.10.0
   shared_preferences: ^2.3.2
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
